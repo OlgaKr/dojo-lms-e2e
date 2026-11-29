@@ -1,0 +1,33 @@
+{
+  "name": "dojo-lms-e2e",
+  "version": "1.0.0",
+  "description": "End-to-end and API test automation framework for Dojo LMS Lite using Playwright and TypeScript",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OlgaKr/dojo-lms-e2e.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/OlgaKr/dojo-lms-e2e/issues"
+  },
+  "homepage": "https://github.com/OlgaKr/dojo-lms-e2e#readme",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^22.20.7",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-playwright": "^2.12.2",
+    "eslint-plugin-prettier": "^5.5.7",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "typescript": "5.9",
+    "typescript-eslint": "^8.74.0"
+  }
+}

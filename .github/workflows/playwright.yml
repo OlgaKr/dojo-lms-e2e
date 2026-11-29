@@ -1,0 +1,70 @@
+name: Playwright Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout test framework
+        uses: actions/checkout@v4
+        with:
+          path: dojo-lms-e2e
+
+      - name: Checkout LMS application
+        uses: actions/checkout@v4
+        with:
+          repository: qa-senpai/dojo.lms.lite
+          ref: '76f9302'
+          path: dojo.lms.lite
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.17.1'
+
+      - name: Install LMS dependencies
+        working-directory: dojo.lms.lite
+        run: npm ci
+
+      - name: Build LMS
+        working-directory: dojo.lms.lite
+        run: npm run build
+
+      - name: Install test dependencies
+        working-directory: dojo-lms-e2e
+        run: npm ci
+
+      - name: Check TypeScript
+        working-directory: dojo-lms-e2e
+        run: npx tsc --noEmit
+
+      - name: Check ESLint
+        working-directory: dojo-lms-e2e
+        run: npx eslint .
+
+      - name: Check Prettier
+        working-directory: dojo-lms-e2e
+        run: npx prettier . --check
+
+      - name: Install Chromium
+        working-directory: dojo-lms-e2e
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright tests
+        working-directory: dojo-lms-e2e
+        run: npx playwright test
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: dojo-lms-e2e/playwright-report/
+          retention-days: 30

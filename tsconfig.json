@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "Node16",
+    "moduleResolution": "Node16",
+    "lib": ["ES2022", "DOM"],
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "forceConsistentCasingInFileNames": true,
+    "types": ["node"],
+    "paths": {
+      "@api/*": ["./app/api/*"],
+      "@ui/*": ["./app/ui/*"],
+      "@fixtures/*": ["./app/fixtures/*"],
+      "@data/*": ["./app/data/*"],
+      "@config/*": ["./app/config/*"],
+      "@utils/*": ["./app/utils/*"]
+    }
+  },
+  "include": ["app/**/*.ts", "tests/**/*.ts", "playwright.config.ts"],
+  "exclude": ["node_modules", "playwright-report", "test-results"]
+}
