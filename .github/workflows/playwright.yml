@@ -14,19 +14,19 @@ jobs:
 
     steps:
       - name: Checkout test framework
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: dojo-lms-e2e
 
       - name: Checkout LMS application
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: qa-senpai/dojo.lms.lite
           ref: '76f930294a6218d0a3b15160aa3feec3e7656bc6'
           path: dojo.lms.lite
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22.17.1'
 
@@ -62,7 +62,7 @@ jobs:
         working-directory: dojo-lms-e2e
         run: npx playwright test
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: playwright-report
