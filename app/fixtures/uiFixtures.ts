@@ -1,15 +1,18 @@
 import { test as base } from '@playwright/test';
-import { CatalogPage } from '@ui/pages';
+import { CatalogPage, CatalogPageExpect } from '@ui/pages';
 
 type UiFixtures = {
   catalogPage: CatalogPage;
+  catalogPageExpect: CatalogPageExpect;
 };
 
 export const test = base.extend<UiFixtures>({
   catalogPage: async ({ page }, use) => {
-    const catalog = new CatalogPage(page);
-    await use(catalog);
-    //await use(new CatalogPage(page));
+    await use(new CatalogPage(page));
+  },
+
+  catalogPageExpect: async ({ catalogPage }, use) => {
+    await use(new CatalogPageExpect(catalogPage));
   },
 });
 
