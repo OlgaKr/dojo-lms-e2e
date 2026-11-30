@@ -1,13 +1,17 @@
-import { test, expect } from '@playwright/test';
+import { test } from '@fixtures/uiFixtures';
 
 test.describe('Smoke', () => {
-  test('Application is available', async ({ page }) => {
+  test('Application is available', async ({ catalogPage }) => {
     await test.step('Open application', async () => {
-      await page.goto('/courses');
+      await catalogPage.open();
     });
 
     await test.step('Verify application title', async () => {
-      await expect(page).toHaveTitle(/Dojo LMS Lite/);
+      await catalogPage.expectTitle();
+    });
+
+    await test.step('Verify catalog heading', async () => {
+      await catalogPage.expectHeading();
     });
   });
 });
