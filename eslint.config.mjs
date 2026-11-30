@@ -52,7 +52,12 @@ export default defineConfig(
     files: ['tests/**/*.spec.ts'],
     rules: {
       ...playwright.configs['flat/recommended'].rules,
-      'playwright/expect-expect': 'warn',
+      'playwright/expect-expect': [
+        'warn',
+        {
+          assertFunctionPatterns: ['^expect[A-Z]'],
+        },
+      ],
       'playwright/no-conditional-in-test': 'error',
       'playwright/no-focused-test': 'error',
       'playwright/no-skipped-test': 'warn',
