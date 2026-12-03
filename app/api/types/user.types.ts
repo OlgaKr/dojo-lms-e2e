@@ -16,3 +16,8 @@ export type User = {
 export type AuthResponse = {
   user: User;
 };
+
+export type UserLoginData = {
+  email: string;
+  password: string;
+};
