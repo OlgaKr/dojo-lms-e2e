@@ -7,7 +7,7 @@ test.describe('User registration', () => {
     signUpPage,
     dashboardPageExpect,
     network,
-    cookies,
+    cookiesExpect,
   }) => {
     const user = UserFactory.create();
 
@@ -52,23 +52,11 @@ test.describe('User registration', () => {
     });
 
     await test.step('Verify successful registration', async () => {
-      await dashboardPageExpect.expectUrl();
-      await dashboardPageExpect.expectHeading();
-      await dashboardPageExpect.expectWelcomeMessage(user.name);
+      await dashboardPageExpect.expectDashboardDisplayed(user.name);
     });
 
     await test.step('Verify session cookie', async () => {
-      const sessionCookie = await cookies.getByName('dojo_session');
-
-      expect(sessionCookie).toBeDefined();
-      expect(sessionCookie).toMatchObject({
-        name: 'dojo_session',
-        value: expect.stringMatching(/^[a-f0-9]{64}$/),
-        httpOnly: true,
-        sameSite: 'Lax',
-        secure: false,
-        path: '/',
-      });
+      await cookiesExpect.expectSessionCookie();
     });
   });
 });

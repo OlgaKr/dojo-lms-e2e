@@ -3,21 +3,28 @@ import {
   CatalogPage,
   CatalogPageExpect,
   SignUpPage,
+  SignInPage,
   DashboardPage,
   DashboardPageExpect,
 } from '@ui/pages';
 
 import { Network } from '../helpers/Network';
 import { Cookies } from '../helpers/Cookies';
+import { Header, HeaderExpect } from '@ui/components';
+import { CookiesExpect } from '../helpers/CookiesExpect';
 
 type UiFixtures = {
   catalogPage: CatalogPage;
   catalogPageExpect: CatalogPageExpect;
   signUpPage: SignUpPage;
+  signInPage: SignInPage;
   dashboardPage: DashboardPage;
   dashboardPageExpect: DashboardPageExpect;
   network: Network;
   cookies: Cookies;
+  header: Header;
+  headerExpect: HeaderExpect;
+  cookiesExpect: CookiesExpect;
 };
 
 export const test = base.extend<UiFixtures>({
@@ -31,6 +38,10 @@ export const test = base.extend<UiFixtures>({
 
   signUpPage: async ({ page }, use) => {
     await use(new SignUpPage(page));
+  },
+
+  signInPage: async ({ page }, use) => {
+    await use(new SignInPage(page));
   },
 
   dashboardPage: async ({ page }, use) => {
@@ -47,6 +58,18 @@ export const test = base.extend<UiFixtures>({
 
   cookies: async ({ context }, use) => {
     await use(new Cookies(context));
+  },
+
+  header: async ({ page }, use) => {
+    await use(new Header(page));
+  },
+
+  headerExpect: async ({ header }, use) => {
+    await use(new HeaderExpect(header));
+  },
+
+  cookiesExpect: async ({ cookies }, use) => {
+    await use(new CookiesExpect(cookies));
   },
 });
 
