@@ -17,4 +17,10 @@ export class DashboardPageExpect {
       `Вітаємо, ${userName}. Продовжуйте з того місця, де зупинилися.`,
     );
   }
+
+  async expectDashboardDisplayed(userName: string): Promise<void> {
+    await this.expectUrl();
+    await this.expectHeading();
+    await this.expectWelcomeMessage(userName);
+  }
 }
