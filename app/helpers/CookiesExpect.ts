@@ -11,17 +11,24 @@ export class CookiesExpect {
       throw new Error('Session cookie was not found');
     }
 
-    expect(sessionCookie).toBeDefined();
+    const { value, ...attributes } = sessionCookie;
 
-    expect(sessionCookie).toMatchObject({
+    expect(attributes).toMatchObject({
       name: 'dojo_session',
-      value: expect.stringMatching(/^[a-f0-9]{64}$/),
       httpOnly: true,
       sameSite: 'Lax',
       secure: false,
       path: '/',
     });
 
-    return sessionCookie.value;
+    const isTokenValid = /^[a-f0-9]{64}$/.test(value);
+    expect(isTokenValid).toBe(true);
+
+    return value;
+  }
+
+  async expectSessionCookieAbsent(): Promise<void> {
+    const sessionCookie = await this.cookies.getByName('dojo_session');
+    expect(sessionCookie).toBeUndefined();
   }
 }

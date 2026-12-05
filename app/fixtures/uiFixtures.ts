@@ -4,6 +4,7 @@ import {
   CatalogPageExpect,
   SignUpPage,
   SignInPage,
+  SignInPageExpect,
   DashboardPage,
   DashboardPageExpect,
 } from '@ui/pages';
@@ -18,6 +19,7 @@ type UiFixtures = {
   catalogPageExpect: CatalogPageExpect;
   signUpPage: SignUpPage;
   signInPage: SignInPage;
+  signInPageExpect: SignInPageExpect;
   dashboardPage: DashboardPage;
   dashboardPageExpect: DashboardPageExpect;
   network: Network;
@@ -42,6 +44,10 @@ export const test = base.extend<UiFixtures>({
 
   signInPage: async ({ page }, use) => {
     await use(new SignInPage(page));
+  },
+
+  signInPageExpect: async ({ signInPage }, use) => {
+    await use(new SignInPageExpect(signInPage));
   },
 
   dashboardPage: async ({ page }, use) => {
