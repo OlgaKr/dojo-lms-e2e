@@ -7,6 +7,8 @@ import {
   SignInPageExpect,
   DashboardPage,
   DashboardPageExpect,
+  CourseDetailsPage,
+  CourseDetailsPageExpect,
 } from '@ui/pages';
 
 import { Network } from '../helpers/Network';
@@ -27,6 +29,8 @@ type UiFixtures = {
   header: Header;
   headerExpect: HeaderExpect;
   cookiesExpect: CookiesExpect;
+  courseDetailsPage: CourseDetailsPage;
+  courseDetailsPageExpect: CourseDetailsPageExpect;
 };
 
 export const test = base.extend<UiFixtures>({
@@ -76,6 +80,14 @@ export const test = base.extend<UiFixtures>({
 
   cookiesExpect: async ({ cookies }, use) => {
     await use(new CookiesExpect(cookies));
+  },
+
+  courseDetailsPage: async ({ page }, use) => {
+    await use(new CourseDetailsPage(page));
+  },
+
+  courseDetailsPageExpect: async ({ courseDetailsPage }, use) => {
+    await use(new CourseDetailsPageExpect(courseDetailsPage));
   },
 });
 
