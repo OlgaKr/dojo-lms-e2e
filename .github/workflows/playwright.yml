@@ -60,6 +60,9 @@ jobs:
 
       - name: Run Playwright tests
         working-directory: dojo-lms-e2e
+        env:
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
         run: npx playwright test
 
       - uses: actions/upload-artifact@v7
