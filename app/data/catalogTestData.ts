@@ -44,3 +44,45 @@ export function createCatalogTestData() {
     courses,
   };
 }
+
+export const { prefix, marker, categories, courses } = createCatalogTestData();
+
+export const allTitles = [
+  courses.A.title,
+  courses.B.title,
+  courses.C.title,
+  courses.D.title,
+];
+
+export const testCases = [
+  {
+    name: 'Search matches title or description',
+    query: marker,
+    category: '',
+    expected: [courses.A.title, courses.B.title, courses.C.title],
+  },
+  {
+    name: 'Search is case insensitive for ASCII',
+    query: marker.toUpperCase(),
+    category: '',
+    expected: [courses.A.title, courses.B.title, courses.C.title],
+  },
+  {
+    name: 'Filter by category',
+    query: '',
+    category: categories.automation,
+    expected: [courses.A.title, courses.B.title],
+  },
+  {
+    name: 'Combined search and category filters',
+    query: marker,
+    category: categories.automation,
+    expected: [courses.A.title, courses.B.title],
+  },
+  {
+    name: 'Nonexistent search returns empty catalog',
+    query: `${prefix}-nonexistent`,
+    category: categories.javascript,
+    expected: [],
+  },
+];

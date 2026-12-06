@@ -1,104 +1,88 @@
 import { test, expect } from '@fixtures/authFixtures';
-import { CourseFactory } from '../../app/factories/CourseFactory';
-import { ChapterFactory } from '../../app/factories/ChapterFactory';
 import type {
   CatalogCourse,
   CourseDetailsResponse,
 } from '@api/types/course.types';
-import { randomUUID } from 'node:crypto';
+import * as data from '@data/catalogVisibilityTestData';
 
-test.describe('Public catalog', () => {
-  test('Public catalog hides draft content', async ({
-    courseTestData,
-    guestCourseController,
+test.describe('Public catalog visibility', () => {
+  let courseAId: string;
+  let courseBId: string;
+  let chapterA1Id: string;
+  let chapterA3Id: string;
+
+  test.describe.configure({ mode: 'default' });
+
+  test.beforeEach(async ({ courseTestData, cookiesExpect }) => {
+    courseAId = await courseTestData.createCourse(data.courseA);
+    courseBId = await courseTestData.createCourse(data.courseB);
+
+    chapterA1Id = await courseTestData.createChapter(courseAId, data.chapterA1);
+    await courseTestData.createChapter(courseAId, data.chapterA2);
+    chapterA3Id = await courseTestData.createChapter(courseAId, data.chapterA3);
+
+    await cookiesExpect.expectSessionCookieAbsent();
+  });
+
+  test('AT-07.1 Public catalog shows only published courses', async ({
     catalogPage,
     catalogPageExpect,
+  }) => {
+    await test.step('Open public catalog', async () => {
+      await catalogPage.open();
+    });
+
+    await test.step('Verify course visibility', async () => {
+      await catalogPageExpect.expectCourseVisible(data.courseA.title);
+      await catalogPageExpect.expectCourseAbsent(data.courseB.title);
+      await catalogPageExpect.expectChapterCount(data.courseA.title, 2);
+    });
+  });
+
+  test('AT-07.2 Course program shows only published chapters', async ({
+    catalogPage,
+    courseDetailsPageExpect,
+  }) => {
+    await test.step('Open published course', async () => {
+      await catalogPage.open();
+      await catalogPage.openCourse(data.courseA.title);
+    });
+
+    await test.step('Verify course program', async () => {
+      await courseDetailsPageExpect.expectCourseTitle(data.courseA.title);
+
+      await courseDetailsPageExpect.expectProgram([
+        data.chapterA1.title,
+        data.chapterA3.title,
+      ]);
+    });
+  });
+
+  test('AT-07.3 Draft course page is inaccessible', async ({
     courseDetailsPage,
     courseDetailsPageExpect,
-    cookiesExpect,
   }) => {
-    const prefix = `AT07-${randomUUID().slice(0, 8)}`;
-
-    const courseA = CourseFactory.create({
-      title: `${prefix} Course A`,
-      published: true,
-    });
-
-    const courseB = CourseFactory.create({
-      title: `${prefix} Course B`,
-      published: false,
-    });
-
-    const { courseAId, courseBId, chapterA1Id, chapterA3Id } =
-      await test.step('Prepare courses and chapters via API', async () => {
-        const courseAId = await courseTestData.createCourse(courseA);
-
-        const courseBId = await courseTestData.createCourse(courseB);
-
-        const chapterA1Id = await courseTestData.createChapter(
-          courseAId,
-          ChapterFactory.create({
-            title: 'Chapter A1',
-            published: true,
-          }),
-        );
-
-        await courseTestData.createChapter(
-          courseAId,
-          ChapterFactory.create({
-            title: 'Chapter A2',
-            published: false,
-          }),
-        );
-
-        const chapterA3Id = await courseTestData.createChapter(
-          courseAId,
-          ChapterFactory.create({
-            title: 'Chapter A3',
-            published: true,
-          }),
-        );
-
-        return {
-          courseAId,
-          courseBId,
-          chapterA1Id,
-          chapterA3Id,
-        };
-      });
-
-    await test.step('Verify public catalog visibility', async () => {
-      await cookiesExpect.expectSessionCookieAbsent();
-
-      await catalogPage.open();
-
-      await catalogPageExpect.expectCourseVisible(courseA.title);
-      await catalogPageExpect.expectCourseAbsent(courseB.title);
-      await catalogPageExpect.expectChapterCount(courseA.title, 2);
-    });
-
-    await test.step('Verify published course program', async () => {
-      await catalogPage.openCourse(courseA.title);
-
-      await courseDetailsPageExpect.expectCourseTitle(courseA.title);
-      await courseDetailsPageExpect.expectProgram(['Chapter A1', 'Chapter A3']);
-    });
-
-    await test.step('Verify draft course is inaccessible', async () => {
+    await test.step('Open draft course directly', async () => {
       await courseDetailsPage.openCourse(courseBId);
+    });
+
+    await test.step('Verify course is inaccessible', async () => {
       await courseDetailsPageExpect.expectNotFound();
     });
+  });
 
-    await test.step('Verify public catalog API', async () => {
-      const response = await guestCourseController.getCourses(prefix);
-
+  test('AT-07.4 Public catalog API returns only published courses', async ({
+    guestCourseController,
+  }) => {
+    await test.step('Verify public catalog response', async () => {
+      const response = await guestCourseController.getCourses(data.prefix);
       expect(response.status()).toBe(200);
 
       const courses: CatalogCourse[] = await response.json();
 
       expect(courses).toEqual([
         {
-          ...courseA,
+          ...data.courseA,
           id: courseAId,
           published: 1,
           created_at: expect.any(Number),
@@ -106,36 +90,33 @@ test.describe('Public catalog', () => {
         },
       ]);
     });
+  });
 
-    await test.step('Verify public course details API', async () => {
+  test('AT-07.5 Public course details API hides draft content', async ({
+    guestCourseController,
+  }) => {
+    await test.step('Verify published course details', async () => {
       const response = await guestCourseController.getCourse(courseAId);
-
       expect(response.status()).toBe(200);
 
       const details: CourseDetailsResponse = await response.json();
 
       expect(details).toEqual({
         course: {
-          ...courseA,
+          ...data.courseA,
           id: courseAId,
           published: 1,
           created_at: expect.any(Number),
         },
         enrolled: false,
         chapters: [
-          {
-            id: chapterA1Id,
-            title: 'Chapter A1',
-          },
-          {
-            id: chapterA3Id,
-            title: 'Chapter A3',
-          },
+          { id: chapterA1Id, title: data.chapterA1.title },
+          { id: chapterA3Id, title: data.chapterA3.title },
         ],
       });
     });
 
-    await test.step('Verify draft course API returns 404', async () => {
+    await test.step('Verify draft course is inaccessible via API', async () => {
       const response = await guestCourseController.getCourse(courseBId);
 
       expect(response.status()).toBe(404);

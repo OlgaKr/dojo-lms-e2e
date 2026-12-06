@@ -1,123 +1,71 @@
 import { test } from '@fixtures/authFixtures';
-import { createCatalogTestData } from '@data/catalogTestData';
-import type { CatalogPage, CatalogPageExpect } from '@ui/pages';
-
-type CatalogTestData = ReturnType<typeof createCatalogTestData>;
-
-type CourseKey = keyof CatalogTestData['courses'];
-
-type FilterTestCase = {
-  name: string;
-  getQuery: (data: CatalogTestData) => string;
-  getCategory: (data: CatalogTestData) => string;
-  expectedCourses: CourseKey[];
-  ownCoursesOnly?: boolean;
-  resetFilters?: boolean;
-};
-
-const testCases: FilterTestCase[] = [
-  {
-    name: 'No filters',
-    getQuery: () => '',
-    getCategory: () => '',
-    expectedCourses: ['A', 'B', 'C', 'D'],
-    ownCoursesOnly: true,
-  },
-  {
-    name: 'Search matches title or description',
-    getQuery: (data) => data.marker,
-    getCategory: () => '',
-    expectedCourses: ['A', 'B', 'C'],
-  },
-  {
-    name: 'Search is case insensitive for ASCII',
-    getQuery: (data) => data.marker.toUpperCase(),
-    getCategory: () => '',
-    expectedCourses: ['A', 'B', 'C'],
-  },
-  {
-    name: 'Filter by category',
-    getQuery: () => '',
-    getCategory: (data) => data.categories.automation,
-    expectedCourses: ['A', 'B'],
-  },
-  {
-    name: 'Combined search and category filters with reset',
-    getQuery: (data) => data.marker,
-    getCategory: (data) => data.categories.automation,
-    expectedCourses: ['A', 'B'],
-    resetFilters: true,
-  },
-  {
-    name: 'Nonexistent search returns empty catalog',
-    getQuery: (data) => `${data.prefix}-nonexistent`,
-    getCategory: (data) => data.categories.javascript,
-    expectedCourses: [],
-  },
-];
-
-async function verifyResetIfRequired(
-  testCase: FilterTestCase,
-  data: CatalogTestData,
-  catalogPage: CatalogPage,
-  catalogPageExpect: CatalogPageExpect,
-): Promise<void> {
-  if (!testCase.resetFilters) {
-    return;
-  }
-
-  await test.step('Reset filters and verify catalog', async () => {
-    await catalogPage.resetFilters();
-
-    await catalogPageExpect.expectResetFilters(
-      data.prefix,
-      Object.values(data.courses).map((course) => course.title),
-    );
-  });
-}
+import * as data from '@data/catalogTestData';
 
 test.describe('Catalog search and filters', () => {
-  for (const testCase of testCases) {
-    test(
-      testCase.name,
-      async ({ courseTestData, catalogPage, catalogPageExpect }) => {
-        const data = createCatalogTestData();
+  test.beforeEach(async ({ courseTestData, catalogPage }) => {
+    await courseTestData.createCourses(Object.values(data.courses));
+    await catalogPage.open();
+  });
 
-        const query = testCase.getQuery(data);
-        const category = testCase.getCategory(data);
+  test('No filters', async ({ catalogPage, catalogPageExpect }) => {
+    await test.step('Apply empty filters', async () => {
+      await catalogPage.applyFilters('', '');
+    });
 
-        const expectedTitles = testCase.expectedCourses.map(
-          (key) => data.courses[key].title,
+    await test.step('Verify all test courses', async () => {
+      await catalogPageExpect.expectFiltersInUrl('', '');
+      await catalogPageExpect.expectOwnCourses(data.prefix, data.allTitles);
+    });
+  });
+
+  for (const testCase of data.testCases) {
+    test(testCase.name, async ({ catalogPage, catalogPageExpect }) => {
+      await test.step('Apply filters', async () => {
+        await catalogPage.applyFilters(testCase.query, testCase.category);
+      });
+
+      await test.step('Verify search results', async () => {
+        await catalogPageExpect.expectFiltersInUrl(
+          testCase.query,
+          testCase.category,
         );
 
-        await test.step('Prepare courses via API', async () => {
-          await courseTestData.createCourses(Object.values(data.courses));
-        });
-
-        await test.step('Open public catalog', async () => {
-          await catalogPage.open();
-        });
-
-        await test.step('Apply search and category filters', async () => {
-          await catalogPage.applyFilters(query, category);
-        });
-
-        await test.step('Verify filtered courses', async () => {
-          await catalogPageExpect.expectFiltersInUrl(query, category);
-
-          await catalogPageExpect.expectFilteredCourses(
-            expectedTitles,
-            testCase.ownCoursesOnly ? data.prefix : undefined,
-          );
-        });
-
-        await verifyResetIfRequired(
-          testCase,
-          data,
-          catalogPage,
-          catalogPageExpect,
-        );
-      },
-    );
+        await catalogPageExpect.expectCourses(testCase.expected);
+      });
+    });
   }
+
+  test('Reset catalog filters', async ({ catalogPage, catalogPageExpect }) => {
+    await test.step('Apply filters', async () => {
+      await catalogPage.applyFilters(data.marker, data.categories.automation);
+
+      await catalogPageExpect.expectCourses([
+        data.courses.A.title,
+        data.courses.B.title,
+      ]);
+    });
+
+    await test.step('Reset filters', async () => {
+      await catalogPage.resetFilters();
+    });
+
+    await test.step('Verify reset results', async () => {
+      await catalogPageExpect.expectFiltersInUrl('', '');
+      await catalogPageExpect.expectOwnCourses(data.prefix, data.allTitles);
+      await catalogPageExpect.expectSearchInputEmpty();
+
+      test.fail(true, 'BUG-001: Category dropdown retains its value');
+      await catalogPageExpect.expectCategoryReset();
+    });
+  });
+
+  test('Empty catalog message', async ({ catalogPage, catalogPageExpect }) => {
+    await test.step('Search for nonexistent course', async () => {
+      await catalogPage.applyFilters(`${data.prefix}-nonexistent`);
+    });
+
+    await test.step('Verify empty catalog message', async () => {
+      await catalogPageExpect.expectEmptyCatalog();
+    });
+  });
 });

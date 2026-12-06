@@ -11,18 +11,9 @@ export class CatalogPage extends BasePage {
     this.locators = new CatalogPageLocators(page);
   }
 
-  async search(query: string): Promise<void> {
-    await this.locators.searchInput.fill(query);
-    await this.locators.searchButton.click();
-  }
-
-  async selectCategory(category: string): Promise<void> {
-    await this.locators.categorySelect.selectOption(category);
-  }
-
   async applyFilters(query: string, category = ''): Promise<void> {
     await this.locators.searchInput.fill(query);
-    await this.selectCategory(category);
+    await this.locators.categorySelect.selectOption(category);
     await this.locators.searchButton.click();
   }
 

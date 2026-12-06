@@ -8,7 +8,7 @@ import type {
 } from '@api/types/course.types';
 
 export class CourseTestData {
-  private readonly courseIds = new Set<string>();
+  private courseIds: string[] = [];
 
   constructor(
     private readonly courseController: CourseController,
@@ -16,7 +16,7 @@ export class CourseTestData {
   ) {}
 
   trackCourse(courseId: string): void {
-    this.courseIds.add(courseId);
+    this.courseIds.push(courseId);
   }
 
   async createCourse(data: CourseData): Promise<string> {
@@ -24,16 +24,15 @@ export class CourseTestData {
     expect(response.status()).toBe(201);
 
     const { id }: CreatedResourceResponse = await response.json();
-    this.trackCourse(id);
-
     expect(id).toBeTruthy();
+
+    this.trackCourse(id);
 
     return id;
   }
 
   async createChapter(courseId: string, data: ChapterData): Promise<string> {
     const response = await this.chapterController.createChapter(courseId, data);
-
     expect(response.status()).toBe(201);
 
     const { id }: CreatedResourceResponse = await response.json();
@@ -42,29 +41,19 @@ export class CourseTestData {
     return id;
   }
 
-  async cleanup(): Promise<void> {
-    const errors: string[] = [];
-
-    for (const courseId of this.courseIds) {
-      try {
-        const response = await this.courseController.deleteCourse(courseId);
-
-        if (![200, 404].includes(response.status())) {
-          errors.push(`${courseId}: HTTP ${response.status()}`);
-        }
-      } catch (error) {
-        errors.push(`${courseId}: ${String(error)}`);
-      }
-    }
-
-    this.courseIds.clear();
-
-    expect(errors, 'Course cleanup errors').toEqual([]);
-  }
-
   async createCourses(courses: CourseData[]): Promise<void> {
     for (const course of courses) {
       await this.createCourse(course);
     }
+  }
+
+  async cleanup(): Promise<void> {
+    for (const courseId of this.courseIds) {
+      const response = await this.courseController.deleteCourse(courseId);
+
+      expect.soft([200, 404]).toContain(response.status());
+    }
+
+    this.courseIds = [];
   }
 }

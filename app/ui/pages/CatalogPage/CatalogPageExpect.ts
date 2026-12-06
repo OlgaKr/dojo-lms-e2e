@@ -30,68 +30,41 @@ export class CatalogPageExpect {
     await expect(this.catalogPage.locators.emptyMessage).toBeVisible();
   }
 
-  async expectExactCourses(titles: string[]): Promise<void> {
+  async expectCourses(titles: string[]): Promise<void> {
     await expect
       .poll(async () => {
-        const actualTitles =
+        const actual =
           await this.catalogPage.locators.courseTitles.allTextContents();
 
-        return actualTitles.sort();
+        return actual.sort();
       })
       .toEqual([...titles].sort());
+  }
+
+  async expectFiltersInUrl(query: string, category: string): Promise<void> {
+    await expect(this.catalogPage.page).toHaveURL(
+      (url) =>
+        (url.searchParams.get('q') ?? '') === query &&
+        (url.searchParams.get('category') ?? '') === category,
+    );
+  }
+
+  async expectSearchInputEmpty(): Promise<void> {
+    await expect(this.catalogPage.locators.searchInput).toHaveValue('');
+  }
+
+  async expectCategoryReset(): Promise<void> {
+    await expect(this.catalogPage.locators.categorySelect).toHaveValue('');
   }
 
   async expectOwnCourses(prefix: string, titles: string[]): Promise<void> {
     await expect
       .poll(async () => {
-        const actualTitles =
+        const actual =
           await this.catalogPage.locators.courseTitles.allTextContents();
 
-        return actualTitles.filter((title) => title.startsWith(prefix)).sort();
+        return actual.filter((title) => title.startsWith(prefix)).sort();
       })
       .toEqual([...titles].sort());
-  }
-
-  async expectFilteredCourses(
-    titles: string[],
-    ownPrefix?: string,
-  ): Promise<void> {
-    if (ownPrefix !== undefined) {
-      await this.expectOwnCourses(ownPrefix, titles);
-    } else {
-      await this.expectExactCourses(titles);
-    }
-
-    if (titles.length === 0) {
-      await this.expectEmptyCatalog();
-    }
-  }
-
-  async expectFiltersInUrl(query: string, category: string): Promise<void> {
-    await expect
-      .poll(() => {
-        const url = new URL(this.catalogPage.page.url());
-
-        return {
-          query: url.searchParams.get('q') ?? '',
-          category: url.searchParams.get('category') ?? '',
-        };
-      })
-      .toEqual({ query, category });
-  }
-
-  // async expectResetFilters(prefix: string, titles: string[]): Promise<void> {
-  //   await expect(this.catalogPage.locators.searchInput).toHaveValue('');
-  //   await expect(this.catalogPage.locators.categorySelect).toHaveValue('');
-  //   await this.expectFiltersInUrl('', '');
-  //   await this.expectOwnCourses(prefix, titles);
-  // }
-
-  async expectResetFilters(prefix: string, titles: string[]): Promise<void> {
-    await this.expectFiltersInUrl('', '');
-    await this.expectOwnCourses(prefix, titles);
-
-    await expect.soft(this.catalogPage.locators.searchInput).toHaveValue('');
-    await expect.soft(this.catalogPage.locators.categorySelect).toHaveValue('');
   }
 }
