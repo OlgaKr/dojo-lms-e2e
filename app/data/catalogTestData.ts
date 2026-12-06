@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { CourseFactory } from '../factories/CourseFactory';
+import { CourseFactory } from '@factories/CourseFactory';
 
 export function createCatalogTestData() {
   const prefix = `AT08-${randomUUID().slice(0, 8)}`;

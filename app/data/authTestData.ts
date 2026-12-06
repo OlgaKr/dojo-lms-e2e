@@ -1,4 +1,4 @@
-import { UserFactory } from '../factories/UserFactory';
+import { UserFactory } from '@factories/UserFactory';
 
 export const registrationTestCases = [
   {
@@ -23,5 +23,22 @@ export const loginTestCases = [
     credentials: {
       email: UserFactory.create().email,
     },
+  },
+];
+
+export const invalidRegistrationTestCases = [
+  {
+    name: 'invalid email',
+    credentials: {
+      email: 'invalid-email',
+    },
+    expectedError: 'Вкажіть коректний email',
+  },
+  {
+    name: 'short password',
+    credentials: {
+      password: '1234567',
+    },
+    expectedError: 'Пароль — щонайменше 8 символів',
   },
 ];

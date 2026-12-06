@@ -1,5 +1,5 @@
 import { test, expect } from '@fixtures/uiFixtures';
-import { UserFactory } from '../../app/factories/UserFactory';
+import { UserFactory } from '@factories/UserFactory';
 import type { AuthResponse } from '@api/types/user.types';
 
 test.describe('User registration', () => {

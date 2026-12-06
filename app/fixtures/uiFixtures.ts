@@ -1,4 +1,4 @@
-import { test as base } from '@playwright/test';
+import { test as base, expect } from '@playwright/test';
 import {
   CatalogPage,
   CatalogPageExpect,
@@ -10,16 +10,18 @@ import {
   CourseDetailsPage,
   CourseDetailsPageExpect,
   AdminPage,
+  AdminPageExpect,
   AdminCoursesPage,
   AdminCoursesPageExpect,
   AdminCourseDetailsPage,
   AdminCourseDetailsPageExpect,
 } from '@ui/pages';
 
-import { Network } from '../helpers/Network';
-import { Cookies } from '../helpers/Cookies';
+import { Network } from '@helpers/Network';
+import { Cookies } from '@helpers/Cookies';
 import { Header, HeaderExpect } from '@ui/components';
-import { CookiesExpect } from '../helpers/CookiesExpect';
+import { CookiesExpect } from '@helpers/CookiesExpect';
+import { Session } from '@helpers/Session';
 
 type UiFixtures = {
   catalogPage: CatalogPage;
@@ -37,10 +39,14 @@ type UiFixtures = {
   courseDetailsPage: CourseDetailsPage;
   courseDetailsPageExpect: CourseDetailsPageExpect;
   adminPage: AdminPage;
+  adminPageExpect: AdminPageExpect;
   adminCoursesPage: AdminCoursesPage;
   adminCoursesPageExpect: AdminCoursesPageExpect;
   adminCourseDetailsPage: AdminCourseDetailsPage;
   adminCourseDetailsPageExpect: AdminCourseDetailsPageExpect;
+  consoleErrors: void;
+  expectedConsoleErrors: string[];
+  session: Session;
 };
 
 export const test = base.extend<UiFixtures>({
@@ -104,6 +110,10 @@ export const test = base.extend<UiFixtures>({
     await use(new AdminPage(page));
   },
 
+  adminPageExpect: async ({ adminPage }, use) => {
+    await use(new AdminPageExpect(adminPage));
+  },
+
   adminCoursesPage: async ({ page }, use) => {
     await use(new AdminCoursesPage(page));
   },
@@ -119,6 +129,36 @@ export const test = base.extend<UiFixtures>({
   adminCourseDetailsPageExpect: async ({ adminCourseDetailsPage }, use) => {
     await use(new AdminCourseDetailsPageExpect(adminCourseDetailsPage));
   },
+
+  session: async ({ context }, use) => {
+    await use(new Session(context));
+  },
+
+  expectedConsoleErrors: [[], { option: true }],
+
+  consoleErrors: [
+    async ({ page, expectedConsoleErrors }, use) => {
+      const errors: string[] = [];
+
+      page.on('console', (message) => {
+        if (
+          message.type() === 'error' &&
+          !expectedConsoleErrors.includes(message.text())
+        ) {
+          errors.push(message.text());
+        }
+      });
+
+      page.on('pageerror', (error) => {
+        errors.push(error.message);
+      });
+
+      await use();
+
+      expect(errors, 'Unexpected browser console errors').toEqual([]);
+    },
+    { auto: true },
+  ],
 });
 
 export { expect } from '@playwright/test';

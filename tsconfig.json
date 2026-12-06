@@ -16,8 +16,8 @@
       "@ui/*": ["./app/ui/*"],
       "@fixtures/*": ["./app/fixtures/*"],
       "@data/*": ["./app/data/*"],
-      "@config/*": ["./app/config/*"],
-      "@utils/*": ["./app/utils/*"]
+      "@factories/*": ["./app/factories/*"],
+      "@helpers/*": ["./app/helpers/*"]
     }
   },
   "include": ["app/**/*.ts", "tests/**/*.ts", "playwright.config.ts"],

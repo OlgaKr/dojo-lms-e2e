@@ -1,5 +1,5 @@
 import { test, expect } from '@fixtures/apiFixtures';
-import { UserFactory } from '../../app/factories/UserFactory';
+import { UserFactory } from '@factories/UserFactory';
 import * as data from '@data/authTestData';
 
 test.describe('User registration API', () => {
@@ -25,6 +25,26 @@ test.describe('User registration API', () => {
         expect(response.status()).toBe(409);
         expect(await response.json()).toEqual({
           error: 'Цей email уже зареєстровано',
+        });
+      });
+    });
+  }
+
+  for (const testCase of data.invalidRegistrationTestCases) {
+    test(`AT-01-N: Registration fails with ${testCase.name}`, async ({
+      authController,
+    }) => {
+      const user = {
+        ...UserFactory.create(),
+        ...testCase.credentials,
+      };
+
+      await test.step('Register with invalid data and verify rejection', async () => {
+        const response = await authController.signUp(user);
+
+        expect(response.status()).toBe(400);
+        expect(await response.json()).toEqual({
+          error: testCase.expectedError,
         });
       });
     });

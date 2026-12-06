@@ -42,23 +42,28 @@ test.describe('Role-based navigation', () => {
     });
   });
 
-  test('AT-06: Admin navigation and admin access', async ({
-    authenticatedAdmin,
-    catalogPage,
-    catalogPageExpect,
-    headerExpect,
-    adminPage,
-  }) => {
-    await test.step('Verify admin navigation', async () => {
-      await catalogPage.open();
-      await catalogPageExpect.expectTitle();
-      await catalogPageExpect.expectHeading();
-      await headerExpect.expectAdminHeader(authenticatedAdmin.name);
-    });
+  test.describe('Admin access', () => {
+    test.use({ useAdminSession: true });
 
-    await test.step('Verify admin can access admin page', async () => {
-      await adminPage.open();
-      await adminPage.expectCoursesUrl();
+    test('AT-06: Admin navigation and admin access', async ({
+      authenticatedAdmin,
+      catalogPage,
+      catalogPageExpect,
+      headerExpect,
+      adminPage,
+      adminPageExpect,
+    }) => {
+      await test.step('Verify admin navigation', async () => {
+        await catalogPage.open();
+        await catalogPageExpect.expectTitle();
+        await catalogPageExpect.expectHeading();
+        await headerExpect.expectAdminHeader(authenticatedAdmin.name);
+      });
+
+      await test.step('Verify admin can access admin page', async () => {
+        await adminPage.open();
+        await adminPageExpect.expectCoursesUrl();
+      });
     });
   });
 });

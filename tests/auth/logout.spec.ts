@@ -5,10 +5,9 @@ test.use({ trace: 'off' });
 test.describe('User logout', () => {
   test('AT-05: Logout invalidates server session', async ({
     authenticatedStudent,
-    context,
+    session,
     dashboardPage,
     dashboardPageExpect,
-    header,
     headerExpect,
     network,
     signInPageExpect,
@@ -22,13 +21,13 @@ test.describe('User logout', () => {
       await headerExpect.expectStudentHeader(authenticatedStudent.name);
     });
 
-    const storageState = await context.storageState();
+    const storageState = await session.save();
     const originalToken = await cookiesExpect.expectSessionCookie();
 
     await test.step('Log out and verify API response', async () => {
       const [response] = await Promise.all([
         network.waitForResponse('/api/auth/sign-out', 'POST'),
-        header.logout(),
+        dashboardPage.header.logout(),
       ]);
 
       expect(response.status()).toBe(200);
@@ -47,10 +46,10 @@ test.describe('User logout', () => {
     });
 
     await test.step('Verify old session is invalidated', async () => {
-      await context.setStorageState(storageState);
+      await session.restore(storageState);
 
       const restoredToken = await cookiesExpect.expectSessionCookie();
-      expect(restoredToken).toBe(originalToken);
+      expect(restoredToken === originalToken).toBe(true);
 
       await dashboardPage.open();
       await signInPageExpect.expectUrl();
