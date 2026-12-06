@@ -1,6 +1,6 @@
 import { test as base, request } from '@playwright/test';
 import type { APIRequestContext } from '@playwright/test';
-import { AuthController } from '../api/controllers/AuthController';
+import { AuthController } from '@api/controllers/AuthController';
 import { CourseController } from '@api/controllers/CourseController';
 import { ChapterController } from '@api/controllers/ChapterController';
 

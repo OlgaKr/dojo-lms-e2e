@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { CourseFactory } from '../factories/CourseFactory';
-import { ChapterFactory } from '../factories/ChapterFactory';
+import { CourseFactory } from '@factories/CourseFactory';
+import { ChapterFactory } from '@factories/ChapterFactory';
 
 export const prefix = `AT07-${randomUUID().slice(0, 8)}`;
 

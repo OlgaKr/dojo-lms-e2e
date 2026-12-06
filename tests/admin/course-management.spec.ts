@@ -1,5 +1,7 @@
 import { test, expect } from '@fixtures/authFixtures';
-import { CourseFactory } from '../../app/factories/CourseFactory';
+import { CourseFactory } from '@factories/CourseFactory';
+
+test.use({ useAdminSession: true });
 
 test.describe('Admin course management', () => {
   test('AT-10.1: Admin edits course details', async ({

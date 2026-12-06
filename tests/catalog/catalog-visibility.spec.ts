@@ -5,6 +5,8 @@ import type {
 } from '@api/types/course.types';
 import * as data from '@data/catalogVisibilityTestData';
 
+test.use({ useAdminSession: true });
+
 test.describe('Public catalog visibility', () => {
   let courseAId: string;
   let courseBId: string;
@@ -58,16 +60,24 @@ test.describe('Public catalog visibility', () => {
     });
   });
 
-  test('AT-07.3 Draft course page is inaccessible', async ({
-    courseDetailsPage,
-    courseDetailsPageExpect,
-  }) => {
-    await test.step('Open draft course directly', async () => {
-      await courseDetailsPage.openCourse(courseBId);
+  test.describe('Draft course access', () => {
+    test.use({
+      expectedConsoleErrors: [
+        'Failed to load resource: the server responded with a status of 404 (Not Found)',
+      ],
     });
 
-    await test.step('Verify course is inaccessible', async () => {
-      await courseDetailsPageExpect.expectNotFound();
+    test('AT-07.3 Draft course page is inaccessible', async ({
+      courseDetailsPage,
+      courseDetailsPageExpect,
+    }) => {
+      await test.step('Open draft course directly', async () => {
+        await courseDetailsPage.openCourse(courseBId);
+      });
+
+      await test.step('Verify course is inaccessible', async () => {
+        await courseDetailsPageExpect.expectNotFound();
+      });
     });
   });
 

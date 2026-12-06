@@ -1,5 +1,5 @@
 import { test, expect } from '@fixtures/apiFixtures';
-import { UserFactory } from '../../app/factories/UserFactory';
+import { UserFactory } from '@factories/UserFactory';
 import * as data from '@data/authTestData';
 
 test.describe('User authentication API', () => {

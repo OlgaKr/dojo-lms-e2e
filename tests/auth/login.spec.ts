@@ -1,5 +1,5 @@
 import { test, expect } from '@fixtures/combinedFixtures';
-import { UserFactory } from '../../app/factories/UserFactory';
+import { UserFactory } from '@factories/UserFactory';
 
 test.describe('User authentication', () => {
   test('AT-03: Login persists across reload', async ({
