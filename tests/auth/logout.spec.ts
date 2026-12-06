@@ -14,7 +14,7 @@ test.describe('User logout', () => {
     signInPageExpect,
     cookiesExpect,
   }) => {
-    await test.step('Open dashboard and verify authenticated state', async () => {
+    await test.step('Verify authenticated state', async () => {
       await dashboardPage.open();
       await dashboardPageExpect.expectDashboardDisplayed(
         authenticatedStudent.name,
@@ -22,13 +22,8 @@ test.describe('User logout', () => {
       await headerExpect.expectStudentHeader(authenticatedStudent.name);
     });
 
-    const { storageState, originalToken } =
-      await test.step('Save original session state', async () => {
-        const storageState = await context.storageState();
-        const originalToken = await cookiesExpect.expectSessionCookie();
-
-        return { storageState, originalToken };
-      });
+    const storageState = await context.storageState();
+    const originalToken = await cookiesExpect.expectSessionCookie();
 
     await test.step('Log out and verify API response', async () => {
       const [response] = await Promise.all([
@@ -51,15 +46,12 @@ test.describe('User logout', () => {
       await signInPageExpect.expectUrl();
     });
 
-    await test.step('Restore invalidated session cookie', async () => {
+    await test.step('Verify old session is invalidated', async () => {
       await context.setStorageState(storageState);
+
       const restoredToken = await cookiesExpect.expectSessionCookie();
-      const tokensMatch = restoredToken === originalToken;
+      expect(restoredToken).toBe(originalToken);
 
-      expect(tokensMatch).toBe(true);
-    });
-
-    await test.step('Verify invalidated session cannot access dashboard', async () => {
       await dashboardPage.open();
       await signInPageExpect.expectUrl();
     });

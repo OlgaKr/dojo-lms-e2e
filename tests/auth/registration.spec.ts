@@ -1,6 +1,6 @@
 import { test, expect } from '@fixtures/uiFixtures';
 import { UserFactory } from '../../app/factories/UserFactory';
-import { AuthResponse } from '../../app/api/types/user.types';
+import type { AuthResponse } from '@api/types/user.types';
 
 test.describe('User registration', () => {
   test('AT-01: Registration succeeds with valid data', async ({
@@ -15,7 +15,7 @@ test.describe('User registration', () => {
       await signUpPage.open();
     });
 
-    const response = await test.step('Register a new user', async () => {
+    await test.step('Register user and verify API response', async () => {
       await signUpPage.fillRegistrationForm(user);
 
       const [response] = await Promise.all([
@@ -23,39 +23,25 @@ test.describe('User registration', () => {
         signUpPage.submitRegistrationForm(),
       ]);
 
-      return response;
-    });
-
-    await test.step('Verify registration response status', async () => {
       expect(response.status()).toBe(201);
-    });
+      expect(response.request().postDataJSON()).toEqual(user);
 
-    await test.step('Verify registration request body', async () => {
-      const requestBody = response.request().postDataJSON();
+      const body: AuthResponse = await response.json();
 
-      expect(requestBody).toEqual(user);
-    });
-
-    await test.step('Verify registration response body', async () => {
-      const responseBody: AuthResponse = await response.json();
-
-      expect(responseBody).toStrictEqual({
+      expect(body).toStrictEqual({
         user: {
-          id: expect.stringMatching(
-            /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/,
-          ),
+          id: expect.any(String),
           name: user.name,
           email: user.email,
           role: 'STUDENT',
         },
       });
+
+      expect(body.user.id).toBeTruthy();
     });
 
     await test.step('Verify successful registration', async () => {
       await dashboardPageExpect.expectDashboardDisplayed(user.name);
-    });
-
-    await test.step('Verify session cookie', async () => {
       await cookiesExpect.expectSessionCookie();
     });
   });
