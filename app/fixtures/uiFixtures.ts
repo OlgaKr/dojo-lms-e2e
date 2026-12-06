@@ -10,6 +10,10 @@ import {
   CourseDetailsPage,
   CourseDetailsPageExpect,
   AdminPage,
+  AdminCoursesPage,
+  AdminCoursesPageExpect,
+  AdminCourseDetailsPage,
+  AdminCourseDetailsPageExpect,
 } from '@ui/pages';
 
 import { Network } from '../helpers/Network';
@@ -33,6 +37,10 @@ type UiFixtures = {
   courseDetailsPage: CourseDetailsPage;
   courseDetailsPageExpect: CourseDetailsPageExpect;
   adminPage: AdminPage;
+  adminCoursesPage: AdminCoursesPage;
+  adminCoursesPageExpect: AdminCoursesPageExpect;
+  adminCourseDetailsPage: AdminCourseDetailsPage;
+  adminCourseDetailsPageExpect: AdminCourseDetailsPageExpect;
 };
 
 export const test = base.extend<UiFixtures>({
@@ -94,6 +102,22 @@ export const test = base.extend<UiFixtures>({
 
   adminPage: async ({ page }, use) => {
     await use(new AdminPage(page));
+  },
+
+  adminCoursesPage: async ({ page }, use) => {
+    await use(new AdminCoursesPage(page));
+  },
+
+  adminCoursesPageExpect: async ({ adminCoursesPage }, use) => {
+    await use(new AdminCoursesPageExpect(adminCoursesPage));
+  },
+
+  adminCourseDetailsPage: async ({ page }, use) => {
+    await use(new AdminCourseDetailsPage(page));
+  },
+
+  adminCourseDetailsPageExpect: async ({ adminCourseDetailsPage }, use) => {
+    await use(new AdminCourseDetailsPageExpect(adminCourseDetailsPage));
   },
 });
 
