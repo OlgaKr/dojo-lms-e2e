@@ -1,31 +1,20 @@
-import { test, expect } from '../../app/fixtures/apiFixtures';
+import { test, expect } from '@fixtures/apiFixtures';
 import { UserFactory } from '../../app/factories/UserFactory';
-
-const testCases = [
-  {
-    name: 'exact email match',
-    transformEmail: (email: string) => email,
-  },
-  {
-    name: 'uppercase email',
-    transformEmail: (email: string) => email.toUpperCase(),
-  },
-];
+import * as data from '@data/authTestData';
 
 test.describe('User registration API', () => {
-  for (const testCase of testCases) {
+  for (const testCase of data.registrationTestCases) {
     test(`AT-02: Registration fails with an existing email (${testCase.name})`, async ({
       authController,
     }) => {
       const user = UserFactory.create();
 
-      await test.step('Register a new user via API', async () => {
+      await test.step('Register a new user', async () => {
         const response = await authController.signUp(user);
-
         expect(response.status()).toBe(201);
       });
 
-      await test.step('Attempt registration with an existing email', async () => {
+      await test.step('Verify duplicate registration fails', async () => {
         const duplicateUser = {
           ...UserFactory.create(),
           email: testCase.transformEmail(user.email),

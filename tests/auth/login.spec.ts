@@ -8,42 +8,32 @@ test.describe('User authentication', () => {
     dashboardPage,
     dashboardPageExpect,
     headerExpect,
-    cookies,
     cookiesExpect,
   }) => {
     const user = UserFactory.create();
 
-    await test.step('Register a new user via API', async () => {
+    await test.step('Prepare a new user via API', async () => {
       const response = await authController.signUp(user);
       expect(response.status()).toBe(201);
-    });
 
-    await test.step('Verify browser has no session cookie', async () => {
-      expect(await cookies.getByName('dojo_session')).toBeUndefined();
-    });
-
-    await test.step('Open login page', async () => {
-      await signInPage.open();
+      await cookiesExpect.expectSessionCookieAbsent();
     });
 
     await test.step('Log in with valid credentials', async () => {
+      await signInPage.open();
       await signInPage.login(user);
     });
 
-    await test.step('Verify successful login', async () => {
+    const token = await test.step('Verify successful login', async () => {
       await dashboardPageExpect.expectDashboardDisplayed(user.name);
       await headerExpect.expectLogoutButtonVisible();
-    });
 
-    const token = await test.step('Verify session cookie', async () => {
       return await cookiesExpect.expectSessionCookie();
     });
 
-    await test.step('Reload dashboard page', async () => {
+    await test.step('Reload page and verify session persists', async () => {
       await dashboardPage.reload();
-    });
 
-    await test.step('Verify session persists after reload', async () => {
       await dashboardPageExpect.expectDashboardDisplayed(user.name);
       await headerExpect.expectLogoutButtonVisible();
 

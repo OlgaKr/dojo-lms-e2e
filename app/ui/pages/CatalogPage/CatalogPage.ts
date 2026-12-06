@@ -10,4 +10,18 @@ export class CatalogPage extends BasePage {
     super(page);
     this.locators = new CatalogPageLocators(page);
   }
+
+  async applyFilters(query: string, category = ''): Promise<void> {
+    await this.locators.searchInput.fill(query);
+    await this.locators.categorySelect.selectOption(category);
+    await this.locators.searchButton.click();
+  }
+
+  async resetFilters(): Promise<void> {
+    await this.locators.resetLink.click();
+  }
+
+  async openCourse(title: string): Promise<void> {
+    await this.locators.courseLink(title).click();
+  }
 }

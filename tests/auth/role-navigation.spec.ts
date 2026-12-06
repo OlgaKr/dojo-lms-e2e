@@ -1,71 +1,64 @@
-import { test, expect } from '@fixtures/authFixtures';
+import { test } from '@fixtures/authFixtures';
 
 test.describe('Role-based navigation', () => {
   test('AT-06: Guest navigation and admin access', async ({
-    page,
     catalogPage,
     catalogPageExpect,
     headerExpect,
+    adminPage,
+    signInPageExpect,
   }) => {
-    await test.step('Open catalog page and verify it is accessible', async () => {
+    await test.step('Verify public catalog is accessible', async () => {
       await catalogPage.open();
       await catalogPageExpect.expectTitle();
       await catalogPageExpect.expectHeading();
-    });
-
-    await test.step('Verify guest header', async () => {
       await headerExpect.expectGuestHeader();
     });
 
-    await test.step('Open admin page directly and verify redirect to sign-in', async () => {
-      await page.goto('/admin');
-      await expect(page).toHaveURL(/\/sign-in$/);
+    await test.step('Verify guest cannot access admin page', async () => {
+      await adminPage.open();
+      await signInPageExpect.expectUrl();
     });
   });
 
   test('AT-06: Student navigation and admin access', async ({
     authenticatedStudent,
-    page,
     catalogPage,
     catalogPageExpect,
     headerExpect,
+    adminPage,
+    dashboardPageExpect,
   }) => {
-    await test.step('Open catalog page and verify it is accessible', async () => {
+    await test.step('Verify student navigation', async () => {
       await catalogPage.open();
       await catalogPageExpect.expectTitle();
       await catalogPageExpect.expectHeading();
-    });
-
-    await test.step('Verify student header', async () => {
       await headerExpect.expectStudentHeader(authenticatedStudent.name);
     });
 
-    await test.step('Open admin page directly and verify redirect to dashboard', async () => {
-      await page.goto('/admin');
-      await expect(page).toHaveURL(/\/dashboard$/);
+    await test.step('Verify student cannot access admin page', async () => {
+      await adminPage.open();
+      await dashboardPageExpect.expectUrl();
     });
   });
 
   test('AT-06: Admin navigation and admin access', async ({
     authenticatedAdmin,
-    page,
     catalogPage,
     catalogPageExpect,
     headerExpect,
+    adminPage,
   }) => {
-    await test.step('Open catalog page and verify it is accessible', async () => {
+    await test.step('Verify admin navigation', async () => {
       await catalogPage.open();
       await catalogPageExpect.expectTitle();
       await catalogPageExpect.expectHeading();
-    });
-
-    await test.step('Verify admin header', async () => {
       await headerExpect.expectAdminHeader(authenticatedAdmin.name);
     });
 
-    await test.step('Open admin page directly and verify redirect to admin courses', async () => {
-      await page.goto('/admin');
-      await expect(page).toHaveURL(/\/admin\/courses$/);
+    await test.step('Verify admin can access admin page', async () => {
+      await adminPage.open();
+      await adminPage.expectCoursesUrl();
     });
   });
 });
