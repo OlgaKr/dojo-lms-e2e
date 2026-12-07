@@ -1,7 +1,7 @@
-import { test } from '@fixtures/authFixtures';
+import { test } from '@fixtures/uiAuthFixtures';
 
 test.describe('Role-based navigation', () => {
-  test('AT-06: Guest navigation and admin access', async ({
+  test('AT-06.1: Guest navigation and admin access', async ({
     catalogPage,
     catalogPageExpect,
     headerExpect,
@@ -21,7 +21,7 @@ test.describe('Role-based navigation', () => {
     });
   });
 
-  test('AT-06: Student navigation and admin access', async ({
+  test('AT-06.2: Student navigation and admin access', async ({
     authenticatedStudent,
     catalogPage,
     catalogPageExpect,
@@ -43,9 +43,7 @@ test.describe('Role-based navigation', () => {
   });
 
   test.describe('Admin access', () => {
-    test.use({ useAdminSession: true });
-
-    test('AT-06: Admin navigation and admin access', async ({
+    test('AT-06.3: Admin navigation and admin access', async ({
       authenticatedAdmin,
       catalogPage,
       catalogPageExpect,

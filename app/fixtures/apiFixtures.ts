@@ -1,11 +1,13 @@
-import { test as base, request } from '@playwright/test';
+import { test as base } from '@playwright/test';
 import type { APIRequestContext } from '@playwright/test';
 import { AuthController } from '@api/controllers/AuthController';
 import { CourseController } from '@api/controllers/CourseController';
 import { ChapterController } from '@api/controllers/ChapterController';
+import { createApiContext } from '@helpers/createApiContext';
 
 type ApiFixtures = {
   apiContext: APIRequestContext;
+  guestApiContext: APIRequestContext;
   authController: AuthController;
   courseController: CourseController;
   chapterController: ChapterController;
@@ -14,22 +16,22 @@ type ApiFixtures = {
 
 export const test = base.extend<ApiFixtures>({
   apiContext: async ({ baseURL }, use) => {
-    if (!baseURL) {
-      throw new Error('baseURL is not configured');
-    }
-
-    const apiContext = await request.newContext({
-      baseURL,
-      extraHTTPHeaders: {
-        Origin: new URL(baseURL).origin,
-      },
-      failOnStatusCode: false,
-    });
+    const apiContext = await createApiContext(baseURL);
 
     try {
       await use(apiContext);
     } finally {
       await apiContext.dispose();
+    }
+  },
+
+  guestApiContext: async ({ baseURL }, use) => {
+    const guestApiContext = await createApiContext(baseURL);
+
+    try {
+      await use(guestApiContext);
+    } finally {
+      await guestApiContext.dispose();
     }
   },
 
@@ -45,8 +47,8 @@ export const test = base.extend<ApiFixtures>({
     await use(new ChapterController(apiContext));
   },
 
-  guestCourseController: async ({ context }, use) => {
-    await use(new CourseController(context.request));
+  guestCourseController: async ({ guestApiContext }, use) => {
+    await use(new CourseController(guestApiContext));
   },
 });
 
