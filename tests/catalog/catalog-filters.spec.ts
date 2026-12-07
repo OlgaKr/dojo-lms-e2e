@@ -1,7 +1,5 @@
-import { test } from '@fixtures/authFixtures';
+import { test } from '@fixtures/uiAuthFixtures';
 import * as data from '@data/catalogTestData';
-
-test.use({ useAdminSession: true });
 
 test.describe('Catalog search and filters', () => {
   test.beforeEach(async ({ courseTestData, catalogPage }) => {

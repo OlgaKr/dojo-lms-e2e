@@ -1,13 +1,11 @@
-import { test, expect } from '@fixtures/authFixtures';
+import { test, expect } from '@fixtures/uiAuthFixtures';
 import { CourseFactory } from '@factories/CourseFactory';
-
-test.use({ useAdminSession: true });
 
 test.describe('Admin course management', () => {
   test('AT-10.1: Admin edits course details', async ({
     authenticatedAdmin: _authenticatedAdmin,
     courseTestData,
-    courseController,
+    adminCourseController,
     adminCourseDetailsPage,
     adminCourseDetailsPageExpect,
     adminCoursesPage,
@@ -41,7 +39,7 @@ test.describe('Admin course management', () => {
     });
 
     await test.step('Verify updated course via API', async () => {
-      const response = await courseController.getAdminCourse(courseId);
+      const response = await adminCourseController.getAdminCourse(courseId);
       expect(response.status()).toBe(200);
 
       const body = await response.json();
@@ -71,7 +69,7 @@ test.describe('Admin course management', () => {
   test('AT-10.2: Admin publishes a draft course', async ({
     authenticatedAdmin: _authenticatedAdmin,
     courseTestData,
-    courseController,
+    guestCourseController,
     adminCourseDetailsPage,
     adminCoursesPage,
     adminCoursesPageExpect,
@@ -81,7 +79,7 @@ test.describe('Admin course management', () => {
     const courseId = await courseTestData.createCourse(course);
 
     await test.step('Verify draft course is not publicly accessible', async () => {
-      const response = await courseController.getCourse(courseId);
+      const response = await guestCourseController.getCourse(courseId);
       expect(response.status()).toBe(404);
     });
 
@@ -98,7 +96,7 @@ test.describe('Admin course management', () => {
     });
 
     await test.step('Verify course is publicly accessible', async () => {
-      const response = await courseController.getCourse(courseId);
+      const response = await guestCourseController.getCourse(courseId);
       expect(response.status()).toBe(200);
 
       const body = await response.json();
@@ -123,7 +121,8 @@ test.describe('Admin course management', () => {
   test('AT-10.3: Admin unpublishes a course', async ({
     authenticatedAdmin: _authenticatedAdmin,
     courseTestData,
-    courseController,
+    adminCourseController,
+    guestCourseController,
     adminCourseDetailsPage,
     adminCoursesPage,
     adminCoursesPageExpect,
@@ -133,7 +132,7 @@ test.describe('Admin course management', () => {
     const courseId = await courseTestData.createCourse(course);
 
     await test.step('Verify course is publicly accessible', async () => {
-      const response = await courseController.getCourse(courseId);
+      const response = await guestCourseController.getCourse(courseId);
       expect(response.status()).toBe(200);
     });
 
@@ -150,10 +149,11 @@ test.describe('Admin course management', () => {
     });
 
     await test.step('Verify course is no longer publicly accessible', async () => {
-      const response = await courseController.getCourse(courseId);
+      const response = await guestCourseController.getCourse(courseId);
       expect(response.status()).toBe(404);
 
-      const adminResponse = await courseController.getAdminCourse(courseId);
+      const adminResponse =
+        await adminCourseController.getAdminCourse(courseId);
       expect(adminResponse.status()).toBe(200);
 
       const body = await adminResponse.json();
@@ -169,7 +169,8 @@ test.describe('Admin course management', () => {
   test('AT-10.4: Admin deletes a course', async ({
     authenticatedAdmin: _authenticatedAdmin,
     courseTestData,
-    courseController,
+    adminCourseController,
+    guestCourseController,
     adminCourseDetailsPage,
     adminCoursesPageExpect,
     network,
@@ -196,10 +197,11 @@ test.describe('Admin course management', () => {
     });
 
     await test.step('Verify course is deleted on server', async () => {
-      const adminResponse = await courseController.getAdminCourse(courseId);
+      const adminResponse =
+        await adminCourseController.getAdminCourse(courseId);
       expect(adminResponse.status()).toBe(404);
 
-      const publicResponse = await courseController.getCourse(courseId);
+      const publicResponse = await guestCourseController.getCourse(courseId);
       expect(publicResponse.status()).toBe(404);
     });
   });

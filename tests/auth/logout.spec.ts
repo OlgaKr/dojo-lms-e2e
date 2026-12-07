@@ -1,4 +1,4 @@
-import { test, expect } from '@fixtures/authFixtures';
+import { test, expect } from '@fixtures/uiAuthFixtures';
 
 test.use({ trace: 'off' });
 
@@ -49,7 +49,11 @@ test.describe('User logout', () => {
       await session.restore(storageState);
 
       const restoredToken = await cookiesExpect.expectSessionCookie();
-      expect(restoredToken === originalToken).toBe(true);
+
+      expect(
+        restoredToken === originalToken,
+        'Restored session token should match the original token',
+      ).toBe(true);
 
       await dashboardPage.open();
       await signInPageExpect.expectUrl();

@@ -1,8 +1,6 @@
-import { test, expect } from '@fixtures/authFixtures';
+import { test, expect } from '@fixtures/uiAuthFixtures';
 import { CourseFactory } from '@factories/CourseFactory';
 import type { CreatedResourceResponse } from '@api/types/course.types';
-
-test.use({ useAdminSession: true });
 
 test.describe('Admin course creation', () => {
   test('AT-09: Admin creates a new draft course', async ({
