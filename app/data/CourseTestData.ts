@@ -48,12 +48,25 @@ export class CourseTestData {
   }
 
   async cleanup(): Promise<void> {
-    for (const courseId of this.courseIds) {
-      const response = await this.courseController.deleteCourse(courseId);
+    try {
+      for (const courseId of this.courseIds) {
+        try {
+          const response = await this.courseController.deleteCourse(courseId);
 
-      expect.soft([200, 404]).toContain(response.status());
+          expect
+            .soft(
+              [200, 404],
+              `Cleanup: unexpected response status for course ${courseId}`,
+            )
+            .toContain(response.status());
+        } catch {
+          expect
+            .soft(false, `Cleanup: request failed for course ${courseId}`)
+            .toBe(true);
+        }
+      }
+    } finally {
+      this.courseIds = [];
     }
-
-    this.courseIds = [];
   }
 }

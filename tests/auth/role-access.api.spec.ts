@@ -1,4 +1,4 @@
-import { test, expect } from '@fixtures/apiAuthFixtures';
+import { test, expect } from '@fixtures/dataFixtures';
 import { CourseFactory } from '@factories/CourseFactory';
 
 test.describe('Role-based API access', () => {
