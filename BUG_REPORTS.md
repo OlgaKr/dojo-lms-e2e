@@ -57,8 +57,8 @@ the URL parameters.
 
 ### Related automated test
 
-- AT-08, Dataset D05
-- tests/catalog/catalog-filters.spec.ts
+- AT-08.5: Reset category dropdown (BUG-001)
+- `tests/catalog/catalog-filters.spec.ts`
 
 ### Status
 

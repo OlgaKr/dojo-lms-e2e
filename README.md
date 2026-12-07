@@ -10,7 +10,7 @@ Playwright, TypeScript, Node.js 22.17.1, ESLint, Prettier, GitHub Actions and SQ
 
 ## Test Coverage
 
-The test suite contains 35 test executions, including parameterized tests, smoke tests and one expected failure (BUG-001).
+The test suite contains 27 functional test scenarios and 1 smoke test, resulting in 35 test executions, including parameterized datasets and one expected failure (BUG-001).
 
 Covered functionality:
 
@@ -63,7 +63,7 @@ dojo-lms-e2e/
 - API-based authentication and browser storage state.
 - Browser-independent execution of pure API tests.
 - Automatic browser console error monitoring.
-- Test data factories, parameterized datasets and automatic cleanup.
+- Test data factories, parameterized datasets and exception-safe cleanup.
 - TypeScript path aliases.
 - High-level tests organized with `test.describe` and `test.step`.
 
@@ -72,7 +72,8 @@ dojo-lms-e2e/
 | Module                | Responsibility                                  |
 | --------------------- | ----------------------------------------------- |
 | `apiFixtures.ts`      | Base API contexts and controllers               |
-| `apiAuthFixtures.ts`  | Role-based API authentication and test data     |
+| `apiAuthFixtures.ts`  | Role-based API authentication and sessions      |
+| `dataFixtures.ts`     | Test data preparation and cleanup               |
 | `uiFixtures.ts`       | Page objects, UI helpers and console monitoring |
 | `combinedFixtures.ts` | Composition of UI and API fixtures              |
 | `uiAuthFixtures.ts`   | Transfer of API authentication into the browser |
