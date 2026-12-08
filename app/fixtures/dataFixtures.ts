@@ -2,6 +2,7 @@ import { test as base } from './apiAuthFixtures';
 import type { User } from '@api/types/user.types';
 import { AuthController } from '@api/controllers/AuthController';
 import { CourseController } from '@api/controllers/CourseController';
+import { UserController } from '@api/controllers/UserController';
 import { CourseTestData } from '@data/CourseTestData';
 import { UserTestData } from '@data/UserTestData';
 import { UserFactory } from '@factories/UserFactory';
@@ -19,6 +20,7 @@ type DataFixtures = {
   userTestData: UserTestData;
   authenticatedApiStudent: User;
   studentCourseController: CourseController;
+  studentUserController: UserController;
   catalogVisibilityData: CatalogVisibilityData;
 };
 
@@ -61,6 +63,13 @@ export const test = base.extend<DataFixtures>({
     use,
   ) => {
     await use(new CourseController(studentApiContext));
+  },
+
+  studentUserController: async (
+    { studentApiContext, authenticatedApiStudent: _authenticatedApiStudent },
+    use,
+  ) => {
+    await use(new UserController(studentApiContext));
   },
 
   catalogVisibilityData: async ({ courseTestData }, use) => {

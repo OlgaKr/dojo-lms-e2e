@@ -10,7 +10,7 @@ Playwright, TypeScript, Node.js 22.17.1, ESLint, Prettier, GitHub Actions and SQ
 
 ## Test Coverage
 
-The test suite contains 27 functional test scenarios and 1 smoke test, resulting in 35 test executions, including parameterized datasets and one expected failure (BUG-001).
+The test suite contains 33 functional test scenarios and 1 smoke test, resulting in 41 test executions, including parameterized datasets and one expected failure (BUG-001).
 
 Covered functionality:
 
@@ -18,6 +18,7 @@ Covered functionality:
 - Authentication and invalid credentials
 - Session persistence, cookie validation and logout
 - Role-based navigation and API access control
+- User account deletion, session invalidation and deletion access control
 - Public course and chapter visibility
 - Course search, category filters and empty states
 - Admin course creation, editing, publishing, unpublishing and deletion
@@ -63,20 +64,20 @@ dojo-lms-e2e/
 - API-based authentication and browser storage state.
 - Browser-independent execution of pure API tests.
 - Automatic browser console error monitoring.
-- Test data factories, parameterized datasets and exception-safe cleanup.
+- Test data factories, parameterized datasets and unified user and course lifecycle management with exception-safe cleanup.
 - TypeScript path aliases.
 - High-level tests organized with `test.describe` and `test.step`.
 
 ### Fixture Architecture
 
-| Module                | Responsibility                                  |
-| --------------------- | ----------------------------------------------- |
-| `apiFixtures.ts`      | Base API contexts and controllers               |
-| `apiAuthFixtures.ts`  | Role-based API authentication and sessions      |
-| `dataFixtures.ts`     | Test data preparation and cleanup               |
-| `uiFixtures.ts`       | Page objects, UI helpers and console monitoring |
-| `combinedFixtures.ts` | Composition of UI and API fixtures              |
-| `uiAuthFixtures.ts`   | Transfer of API authentication into the browser |
+| Module                | Responsibility                                            |
+| --------------------- | --------------------------------------------------------- |
+| `apiFixtures.ts`      | Base API contexts and controllers                         |
+| `apiAuthFixtures.ts`  | Role-based API contexts and administrator sessions        |
+| `dataFixtures.ts`     | Test data preparation, student authentication and cleanup |
+| `uiFixtures.ts`       | Page objects, UI helpers and console monitoring           |
+| `combinedFixtures.ts` | Composition of UI and API fixtures                        |
+| `uiAuthFixtures.ts`   | Transfer of API authentication into the browser           |
 
 All custom API contexts are created through the shared `createApiContext` helper and disposed of by their owning fixtures.
 
@@ -163,7 +164,7 @@ Playwright automatically starts the isolated application server using `scripts/e
 - Base URL: `http://127.0.0.1:3106`
 - Health check endpoint: `/api/health`
 - Separate SQLite database for each test server run
-- Automatic cleanup of tracked course test data
+- Automatic cleanup of tracked users and courses after each test, including failed tests
 
 The application server does not need to be started manually.
 
