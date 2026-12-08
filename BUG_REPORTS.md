@@ -5,7 +5,8 @@
 ### Environment
 
 - Application: Dojo LMS Lite
-- Commit: 76f930294a6218d0a3b15160aa3feec3e7656bc6
+- Found in commit: 76f930294a6218d0a3b15160aa3feec3e7656bc6
+- Last verified commit: e36ab35973727f12cf7e2f73f879cef6025572d6
 - Browser: Chromium
 - Environment: Local isolated E2E stand
 
@@ -46,7 +47,7 @@ Medium
 
 ### Reproducibility
 
-2/2 automated executions.
+Reproduced on both application versions.
 
 ### Suspected root cause
 

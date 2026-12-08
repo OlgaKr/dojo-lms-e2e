@@ -103,7 +103,7 @@ git clone https://github.com/OlgaKr/dojo-lms-e2e.git
 
 ```bash
 cd dojo.lms.lite
-git checkout 76f930294a6218d0a3b15160aa3feec3e7656bc6
+git checkout e36ab35973727f12cf7e2f73f879cef6025572d6
 npm ci
 npm run build
 ```

@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: qa-senpai/dojo.lms.lite
-          ref: '76f930294a6218d0a3b15160aa3feec3e7656bc6'
+          ref: 'e36ab35973727f12cf7e2f73f879cef6025572d6'
           path: dojo.lms.lite
 
       - name: Setup Node.js
