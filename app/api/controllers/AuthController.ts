@@ -1,5 +1,8 @@
 import type { APIRequestContext, APIResponse } from '@playwright/test';
-import type { UserRegistrationData, UserLoginData } from '../types/user.types';
+import type {
+  UserRegistrationData,
+  UserLoginData,
+} from '@api/types/user.types';
 
 export class AuthController {
   constructor(private readonly request: APIRequestContext) {}

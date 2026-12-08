@@ -1,4 +1,4 @@
-import { UserLoginData } from '@api/types/user.types';
+import type { UserLoginData } from '@api/types/user.types';
 import { getRequiredEnv } from '@helpers/env';
 
 export const users = {

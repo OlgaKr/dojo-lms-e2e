@@ -5,7 +5,6 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
-.playwright-cli
 .playwright
 .excalidraw
 
@@ -13,3 +12,14 @@ node_modules/
 .env
 .env.*
 !.env.example
+
+# Claude Code
+.claude/settings.local.json
+CLAUDE.local.md
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
+
+# Browser storage state (may contain session tokens)
+auth.json
+*.auth-state.json
+storage-state*.json
