@@ -1,4 +1,4 @@
-import { test, expect } from '@fixtures/uiFixtures';
+import { test, expect } from '@fixtures/combinedFixtures';
 import { UserFactory } from '@factories/UserFactory';
 import type { AuthResponse } from '@api/types/user.types';
 
@@ -8,6 +8,7 @@ test.describe('User registration', () => {
     dashboardPageExpect,
     network,
     cookiesExpect,
+    userTestData,
   }) => {
     const user = UserFactory.create();
 
@@ -23,6 +24,8 @@ test.describe('User registration', () => {
         signUpPage.submitRegistrationForm(),
       ]);
 
+      await userTestData.trackCreatedUser(response, user.email);
+
       expect(response.status()).toBe(201);
       expect(response.request().postDataJSON()).toEqual(user);
 
@@ -36,8 +39,6 @@ test.describe('User registration', () => {
           role: 'STUDENT',
         },
       });
-
-      expect(body.user.id).toBeTruthy();
     });
 
     await test.step('Verify successful registration', async () => {

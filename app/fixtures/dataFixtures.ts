@@ -1,5 +1,10 @@
 import { test as base } from './apiAuthFixtures';
+import type { User } from '@api/types/user.types';
+import { AuthController } from '@api/controllers/AuthController';
+import { CourseController } from '@api/controllers/CourseController';
 import { CourseTestData } from '@data/CourseTestData';
+import { UserTestData } from '@data/UserTestData';
+import { UserFactory } from '@factories/UserFactory';
 import * as data from '@data/catalogVisibilityTestData';
 
 type CatalogVisibilityData = {
@@ -11,6 +16,9 @@ type CatalogVisibilityData = {
 
 type DataFixtures = {
   courseTestData: CourseTestData;
+  userTestData: UserTestData;
+  authenticatedApiStudent: User;
+  studentCourseController: CourseController;
   catalogVisibilityData: CatalogVisibilityData;
 };
 
@@ -29,6 +37,30 @@ export const test = base.extend<DataFixtures>({
     } finally {
       await courseTestData.cleanup();
     }
+  },
+
+  userTestData: async ({ adminUserController }, use) => {
+    const userTestData = new UserTestData(adminUserController);
+
+    try {
+      await use(userTestData);
+    } finally {
+      await userTestData.cleanup();
+    }
+  },
+
+  authenticatedApiStudent: async ({ studentApiContext, userTestData }, use) => {
+    const auth = new AuthController(studentApiContext);
+    const user = await userTestData.createUser(auth, UserFactory.create());
+
+    await use(user);
+  },
+
+  studentCourseController: async (
+    { studentApiContext, authenticatedApiStudent: _authenticatedApiStudent },
+    use,
+  ) => {
+    await use(new CourseController(studentApiContext));
   },
 
   catalogVisibilityData: async ({ courseTestData }, use) => {

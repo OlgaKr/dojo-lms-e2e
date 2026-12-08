@@ -4,6 +4,7 @@ import { UserFactory } from '@factories/UserFactory';
 test.describe('User authentication', () => {
   test('AT-03: Login persists across reload', async ({
     authController,
+    userTestData,
     signInPage,
     dashboardPage,
     dashboardPageExpect,
@@ -13,8 +14,7 @@ test.describe('User authentication', () => {
     const user = UserFactory.create();
 
     await test.step('Prepare a new user via API', async () => {
-      const response = await authController.signUp(user);
-      expect(response.status()).toBe(201);
+      await userTestData.createUser(authController, user);
 
       await cookiesExpect.expectSessionCookieAbsent();
     });
