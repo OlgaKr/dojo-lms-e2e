@@ -1,7 +1,7 @@
 import { test as base } from './apiFixtures';
 import { expect } from '@playwright/test';
 import type { APIRequestContext } from '@playwright/test';
-import { AuthResponse, User } from '@api/types/user.types';
+import type { AuthResponse, User } from '@api/types/user.types';
 import { AuthController } from '@api/controllers/AuthController';
 import { CourseController } from '@api/controllers/CourseController';
 import { ChapterController } from '@api/controllers/ChapterController';

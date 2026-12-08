@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { UserRegistrationData } from '../api/types/user.types';
+import type { UserRegistrationData } from '@api/types/user.types';
 
 export class UserFactory {
   static create(): UserRegistrationData {

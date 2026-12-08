@@ -8,7 +8,7 @@ import * as data from '@data/catalogVisibilityTestData';
 test.describe('Public catalog API visibility', () => {
   test.describe.configure({ mode: 'default' });
 
-  test('AT-07.4 Public catalog API returns only published courses', async ({
+  test('AT-07.4: Public catalog API returns only published courses', async ({
     catalogVisibilityData,
     guestCourseController,
   }) => {
@@ -32,7 +32,7 @@ test.describe('Public catalog API visibility', () => {
     });
   });
 
-  test('AT-07.5 Public course details API hides draft content', async ({
+  test('AT-07.5: Public course details API hides draft content', async ({
     catalogVisibilityData,
     guestCourseController,
   }) => {

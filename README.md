@@ -1,12 +1,12 @@
 # Dojo LMS Lite — Test Automation Framework
 
-End-to-end and API test automation framework for Dojo LMS Lite using Playwright and TypeScript.
+End-to-end and API test automation framework for Dojo LMS Lite using Playwright and TypeScript, with an AI-assisted workflow based on Claude Code.
 
 Graduation project for the QA Dojo Playwright + TypeScript course.
 
 ## Technology Stack
 
-Playwright, TypeScript, Node.js 22.17.1, ESLint, Prettier, GitHub Actions and SQLite.
+Playwright Test 1.65, TypeScript 5.9 (strict), Node.js 22.17.1, ESLint, Prettier, GitHub Actions, SQLite, Claude Code and Playwright CLI.
 
 ## Test Coverage
 
@@ -28,49 +28,36 @@ Covered functionality:
 
 ```text
 dojo-lms-e2e/
+├── .claude/
+│   ├── agents/          # Planner, generator and healer agents
+│   └── skills/          # Project skills for Claude Code
 ├── .github/workflows/
 ├── app/
-│   ├── api/
-│   │   ├── controllers/
-│   │   └── types/
-│   ├── data/
-│   ├── factories/
-│   ├── fixtures/
-│   ├── helpers/
-│   └── ui/
-│       ├── components/
-│       └── pages/
-├── tests/
-│   ├── admin/
-│   ├── auth/
-│   ├── catalog/
-│   └── smoke/
-├── .env.example
+│   ├── api/             # controllers/, types/
+│   ├── data/            # Parameterized datasets
+│   ├── factories/       # Test data factories
+│   ├── fixtures/        # Playwright fixtures
+│   ├── helpers/         # Network, cookies, session helpers
+│   └── ui/              # components/, pages/
+├── specs/               # AI-generated test plans
+├── tests/               # admin/, auth/, catalog/, smoke/
+├── AGENTS.md            # Instructions for AI agents
+├── CLAUDE.md            # Claude Code entry point (imports AGENTS.md)
 ├── BUG_REPORTS.md
-├── eslint.config.mjs
-├── playwright.config.ts
-├── package.json
-└── tsconfig.json
+└── playwright.config.ts
 ```
 
 ## Framework Design
 
-- Page Object Model with separate locator and assertion classes.
-- Reusable UI components through composition.
-- API controllers for HTTP operations.
-- Custom fixtures with lazy initialization.
-- Independent guest, student and administrator API contexts.
-- Worker-scoped administrator sessions and test-scoped API contexts.
-- API-based authentication and browser storage state.
-- Browser-independent execution of pure API tests.
+- Page Object Model with separate locator and assertion classes, and reusable UI components.
+- API controllers for HTTP operations; pure API tests run without a browser.
+- Custom fixtures with lazy initialization and independent guest, student and administrator API contexts.
+- Worker-scoped administrator sessions, API-based authentication transferred into the browser.
 - Automatic browser console error monitoring.
-- Test data factories, parameterized datasets and unified user and course lifecycle management with exception-safe cleanup.
-- TypeScript path aliases.
-- High-level tests organized with `test.describe` and `test.step`.
+- Test data factories, parameterized datasets and exception-safe user and course cleanup.
+- TypeScript path aliases and high-level tests organized with `test.describe` and `test.step`.
 
-### Fixture Architecture
-
-| Module                | Responsibility                                            |
+| Fixture module        | Responsibility                                            |
 | --------------------- | --------------------------------------------------------- |
 | `apiFixtures.ts`      | Base API contexts and controllers                         |
 | `apiAuthFixtures.ts`  | Role-based API contexts and administrator sessions        |
@@ -81,119 +68,111 @@ dojo-lms-e2e/
 
 All custom API contexts are created through the shared `createApiContext` helper and disposed of by their owning fixtures.
 
-Administrator authentication is initialized only when required. Pure API tests do not launch a browser, while UI tests retain automatic console error monitoring.
-
-## Prerequisites
-
-- Git
-- Node.js 22.17.1
-- npm
-
 ## Installation
 
-### 1. Clone both repositories
-
-Clone the repositories into the same parent directory:
+Prerequisites: Git, Node.js 22.17.1 and npm. Clone both repositories into the same parent directory:
 
 ```bash
 git clone https://github.com/qa-senpai/dojo.lms.lite.git
 git clone https://github.com/OlgaKr/dojo-lms-e2e.git
-```
 
-### 2. Prepare the application
-
-```bash
 cd dojo.lms.lite
-git checkout e36ab35973727f12cf7e2f73f879cef6025572d6
-npm ci
-npm run build
-```
+git checkout e36ab35973727f12cf7e2f73f879cef6025572d6   # pinned for reproducibility
+npm ci && npm run build
 
-The application version is pinned to ensure reproducible test execution.
-
-### 3. Install test dependencies
-
-```bash
 cd ../dojo-lms-e2e
 npm ci
-npx playwright install chromium
+npx playwright install chromium   # on Linux: npx playwright install --with-deps chromium
 ```
 
-On Linux, install browser system dependencies if required:
-
-```bash
-npx playwright install --with-deps chromium
-```
-
-### 4. Configure environment variables
-
-Create a `.env` file based on `.env.example`:
-
-```dotenv
-ADMIN_EMAIL=
-ADMIN_PASSWORD=
-```
-
-Provide valid administrator credentials for the full test suite.
-
-Tests without administrator dependencies can run without valid administrator credentials.
-
-If the application is located outside the expected sibling directory, configure the optional `LMS_PATH` variable.
-
-Do not commit credentials or the `.env` file.
+Create a `.env` file based on `.env.example` and provide `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Tests without administrator dependencies can run without valid credentials. If the application is not in the sibling directory, set `LMS_PATH`. Never commit credentials or the `.env` file.
 
 ## Running Tests
 
-| Command                                  | Description                      |
-| ---------------------------------------- | -------------------------------- |
-| `npm test`                               | Run all tests                    |
-| `npm run test:headed`                    | Run tests in headed mode         |
-| `npm run test:ui`                        | Open Playwright UI Mode          |
-| `npx playwright test --list`             | List available tests             |
-| `npx playwright test tests/auth`         | Run authentication tests         |
-| `npx playwright test tests/catalog`      | Run catalog tests                |
-| `npx playwright test tests/admin`        | Run administrator tests          |
-| `npx playwright test -g "AT-08"`         | Run tests by scenario identifier |
-| `npx playwright test "\.api\.spec\.ts$"` | Run pure API tests               |
-| `npm run test:report`                    | Open HTML report                 |
+| Command                                               | Description                      |
+| ----------------------------------------------------- | -------------------------------- |
+| `npm test`                                            | Run all tests                    |
+| `npm run test:headed`                                 | Run tests in headed mode         |
+| `npm run test:ui`                                     | Open Playwright UI Mode          |
+| `npx --no-install playwright test --list`             | List available tests             |
+| `npx --no-install playwright test tests/auth`         | Run authentication tests         |
+| `npx --no-install playwright test -g "AT-08"`         | Run tests by scenario identifier |
+| `npx --no-install playwright test "\.api\.spec\.ts$"` | Run pure API tests               |
+| `npm run test:report`                                 | Open HTML report                 |
 
-## Test Environment
+Playwright starts the isolated application server (`scripts/e2e-server.mjs`) automatically at `http://127.0.0.1:3106`, waits for `/api/health`, and uses a separate SQLite database for each run. `reuseExistingServer` is disabled, so port 3106 must be free. Tracked users and courses are cleaned up after each test, including failed tests.
 
-Playwright automatically starts the isolated application server using `scripts/e2e-server.mjs`.
-
-- Base URL: `http://127.0.0.1:3106`
-- Health check endpoint: `/api/health`
-- Separate SQLite database for each test server run
-- Automatic cleanup of tracked users and courses after each test, including failed tests
-
-The application server does not need to be started manually.
-
-## Code Quality
+## Code Quality and CI
 
 ```bash
 npm run typecheck
 npm run lint
-npm run format:check
+npm run format:check   # npm run format applies formatting
 ```
 
-Apply automatic formatting:
+GitHub Actions runs on pushes and pull requests to `main`: it builds the pinned application, runs static analysis and Playwright tests, and uploads the HTML report. Administrator credentials come from repository secrets. [View GitHub Actions](https://github.com/OlgaKr/dojo-lms-e2e/actions)
 
-```bash
-npm run format
+## AI Integration
+
+The repository is prepared for AI-assisted test design, implementation and maintenance with [Claude Code](https://claude.com/claude-code). AI tooling is optional: the framework and CI run without it.
+
+### Components
+
+- **Claude Code** — the AI coding agent used in the terminal or VS Code. It reads the project instructions, loads skills on demand and delegates work to specialized agents.
+- **Playwright CLI** — browser exploration through the locally installed package: `npx --no-install playwright cli`. No global install and no MCP server are used. Artifacts go to the ignored `.playwright-cli/` directory.
+- **`AGENTS.md`** — the single source of project rules for AI agents: environment, architecture, conventions, data safety, failure investigation and change management.
+- **`CLAUDE.md`** — the Claude Code entry point; it imports `AGENTS.md` so the rules are maintained in one place.
+
+### Skills (`.claude/skills/`)
+
+| Skill                          | Purpose                                                                |
+| ------------------------------ | ---------------------------------------------------------------------- |
+| `playwright-cli`               | Browser exploration and debugging (vendor skill, kept unchanged)       |
+| `dojo-lms-business-context`    | LMS roles, permissions, publication rules and known defects            |
+| `playwright-project-structure` | Framework architecture and file placement                              |
+| `page-object-creator`          | Page Objects, locators, Expect classes and UI components               |
+| `api-controller-creator`       | API controllers, types and contract verification                       |
+| `playwright-fixtures`          | Fixture design, authentication and test data lifecycle                 |
+| `playwright-network`           | Network waits, response and payload validation, interception if needed |
+
+### Agents (`.claude/agents/`)
+
+| Agent                       | Role                                                                   |
+| --------------------------- | ---------------------------------------------------------------------- |
+| `playwright-test-planner`   | Explores the app, reviews coverage, writes `specs/<feature>.plan.md`   |
+| `playwright-test-generator` | Implements approved scenarios using existing fixtures and Page Objects |
+| `playwright-test-healer`    | Diagnoses failures and fixes only verified automation defects          |
+
+Typical workflow: **plan → review and approve → generate → run → heal**. See [specs/README.md](./specs/README.md) for plan conventions.
+
+### Usage Examples
+
+```text
+Use playwright-test-planner to create a test plan for course enrollment.
+Use playwright-test-generator to implement AT-XX.1 from specs/course-enrollment.plan.md.
+Use playwright-test-healer to investigate the AT-03 failure.
+Explore the admin course editor with playwright-cli and report its locators.
+Add a CourseEditorPage with locators and an Expect class.
+Which fixture module should a test that needs both UI and API import?
+Which roles may view a draft course? Check the business context.
 ```
 
-## Continuous Integration
+Claude Code can also choose the appropriate agents itself from the task description:
 
-GitHub Actions runs on pushes to `main` and pull requests targeting `main`.
+```text
+Cover course enrollment with tests: plan, implement and verify them using the appropriate project agents.
+```
 
-The workflow installs dependencies, builds the pinned application version, runs static analysis and Playwright tests, and uploads the HTML report.
+### Guardrails
 
-Administrator credentials are provided through GitHub Actions secrets.
-
-[View GitHub Actions](https://github.com/OlgaKr/dojo-lms-e2e/actions)
+- Modifying the application under test is prohibited.
+- Commits, pushes, pull requests and package installation or updates require explicit approval.
+- Agents never expose credentials or session tokens, weaken assertions, or add `test.skip`, `test.fixme`, retries or arbitrary waits to make tests pass.
+- Permanent tests are created only on explicit request.
 
 ## Known Issues
 
 Known application defects are documented in [BUG_REPORTS.md](./BUG_REPORTS.md).
 
-BUG-001: The category dropdown retains its selected value after resetting catalog filters. The corresponding automated test is marked as an expected failure.
+- **BUG-001:** The category dropdown retains its selected value after resetting catalog filters. The corresponding automated test is marked as an expected failure.
+- **BUG-002:** The application serves no favicon. In headed Chromium, the `/favicon.ico` 404 is logged as a console error and can fail the automatic console monitoring (observed in AT-03). Strict monitoring is intentionally preserved; prefer headless mode (`npm test`).

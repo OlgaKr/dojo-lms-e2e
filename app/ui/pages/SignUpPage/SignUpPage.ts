@@ -1,7 +1,7 @@
 import { Page } from '@playwright/test';
 import { BasePage } from '../BasePage';
 import { SignUpPageLocators } from './SignUpPageLocators';
-import { UserRegistrationData } from '../../../api/types/user.types';
+import type { UserRegistrationData } from '@api/types/user.types';
 
 export class SignUpPage extends BasePage {
   url = '/sign-up';

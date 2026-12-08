@@ -13,7 +13,7 @@ test.describe('Public catalog visibility', () => {
     },
   );
 
-  test('AT-07.1 Public catalog shows only published courses', async ({
+  test('AT-07.1: Public catalog shows only published courses', async ({
     catalogPage,
     catalogPageExpect,
   }) => {
@@ -28,7 +28,7 @@ test.describe('Public catalog visibility', () => {
     });
   });
 
-  test('AT-07.2 Course program shows only published chapters', async ({
+  test('AT-07.2: Course program shows only published chapters', async ({
     catalogPage,
     courseDetailsPageExpect,
   }) => {
@@ -54,7 +54,7 @@ test.describe('Public catalog visibility', () => {
       ],
     });
 
-    test('AT-07.3 Draft course page is inaccessible', async ({
+    test('AT-07.3: Draft course page is inaccessible', async ({
       catalogVisibilityData,
       courseDetailsPage,
       courseDetailsPageExpect,
