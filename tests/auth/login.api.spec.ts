@@ -1,4 +1,4 @@
-import { test, expect } from '@fixtures/apiFixtures';
+import { test, expect } from '@fixtures/dataFixtures';
 import { UserFactory } from '@factories/UserFactory';
 import * as data from '@data/authTestData';
 
@@ -6,12 +6,12 @@ test.describe('User authentication API', () => {
   for (const testCase of data.loginTestCases) {
     test(`AT-04: Login fails with ${testCase.name}`, async ({
       authController,
+      userTestData,
     }) => {
       const user = UserFactory.create();
 
       await test.step('Register a new user', async () => {
-        const response = await authController.signUp(user);
-        expect(response.status()).toBe(201);
+        await userTestData.createUser(authController, user);
       });
 
       await test.step('Verify authentication fails', async () => {

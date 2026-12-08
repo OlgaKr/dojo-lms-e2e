@@ -5,7 +5,7 @@ import { AuthResponse, User } from '@api/types/user.types';
 import { AuthController } from '@api/controllers/AuthController';
 import { CourseController } from '@api/controllers/CourseController';
 import { ChapterController } from '@api/controllers/ChapterController';
-import { UserFactory } from '@factories/UserFactory';
+import { UserController } from '@api/controllers/UserController';
 import { users } from '@data/users';
 import { createApiContext } from '@helpers/createApiContext';
 
@@ -13,10 +13,9 @@ type ApiAuthFixtures = {
   adminApiContext: APIRequestContext;
   studentApiContext: APIRequestContext;
   authenticatedApiAdmin: User;
-  authenticatedApiStudent: User;
   adminCourseController: CourseController;
   adminChapterController: ChapterController;
-  studentCourseController: CourseController;
+  adminUserController: UserController;
 };
 
 type WorkerAuthFixtures = {
@@ -79,18 +78,6 @@ export const test = base.extend<ApiAuthFixtures, WorkerAuthFixtures>({
     }
   },
 
-  authenticatedApiStudent: async ({ studentApiContext }, use) => {
-    const auth = new AuthController(studentApiContext);
-    const response = await auth.signUp(UserFactory.create());
-
-    expect(response.status()).toBe(201);
-
-    const { user }: AuthResponse = await response.json();
-    expect(user.role).toBe('STUDENT');
-
-    await use(user);
-  },
-
   adminCourseController: async ({ adminApiContext }, use) => {
     await use(new CourseController(adminApiContext));
   },
@@ -99,11 +86,8 @@ export const test = base.extend<ApiAuthFixtures, WorkerAuthFixtures>({
     await use(new ChapterController(adminApiContext));
   },
 
-  studentCourseController: async (
-    { studentApiContext, authenticatedApiStudent: _authenticatedApiStudent },
-    use,
-  ) => {
-    await use(new CourseController(studentApiContext));
+  adminUserController: async ({ adminApiContext }, use) => {
+    await use(new UserController(adminApiContext));
   },
 });
 

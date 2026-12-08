@@ -3,6 +3,7 @@ import type { APIRequestContext } from '@playwright/test';
 import { AuthController } from '@api/controllers/AuthController';
 import { CourseController } from '@api/controllers/CourseController';
 import { ChapterController } from '@api/controllers/ChapterController';
+import { UserController } from '@api/controllers/UserController';
 import { createApiContext } from '@helpers/createApiContext';
 
 type ApiFixtures = {
@@ -12,6 +13,7 @@ type ApiFixtures = {
   courseController: CourseController;
   chapterController: ChapterController;
   guestCourseController: CourseController;
+  guestUserController: UserController;
 };
 
 export const test = base.extend<ApiFixtures>({
@@ -49,6 +51,10 @@ export const test = base.extend<ApiFixtures>({
 
   guestCourseController: async ({ guestApiContext }, use) => {
     await use(new CourseController(guestApiContext));
+  },
+
+  guestUserController: async ({ guestApiContext }, use) => {
+    await use(new UserController(guestApiContext));
   },
 });
 
