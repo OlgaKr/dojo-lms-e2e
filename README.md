@@ -1,5 +1,7 @@
 # Dojo LMS Lite — Test Automation Framework
 
+[![Playwright Report](https://img.shields.io/badge/Playwright-HTML_Report-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)](https://olgakr.github.io/dojo-lms-e2e/)
+
 End-to-end and API test automation framework for Dojo LMS Lite using Playwright and TypeScript, with an AI-assisted workflow based on Claude Code.
 
 Graduation project for the QA Dojo Playwright + TypeScript course.
@@ -110,7 +112,16 @@ npm run lint
 npm run format:check   # npm run format applies formatting
 ```
 
-GitHub Actions runs on pushes and pull requests to `main`: it builds the pinned application, runs static analysis and Playwright tests, and uploads the HTML report. Administrator credentials come from repository secrets. [View GitHub Actions](https://github.com/OlgaKr/dojo-lms-e2e/actions)
+GitHub Actions runs on pushes and pull requests to `main` and supports manual execution.
+
+The workflow builds the pinned application, runs static analysis and Playwright tests, and uploads the HTML report as an artifact with a retention period of 30 days.
+
+Successful runs on `main` automatically publish the latest Playwright HTML report to GitHub Pages.
+
+Administrator credentials are stored in GitHub repository secrets.
+
+- [View GitHub Actions](https://github.com/OlgaKr/dojo-lms-e2e/actions)
+- [View Playwright HTML Report](https://olgakr.github.io/dojo-lms-e2e/)
 
 ## AI Integration
 
