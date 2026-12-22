@@ -101,7 +101,7 @@ AI assistance was used in the following areas:
 | TypeScript typing            | ~80%                    | Exploring unfamiliar TypeScript constructs, defining complex types, and improving type safety.        |
 | Documentation                | 100%                    | Generating README files, technical documentation, and project descriptions.                           |
 | AI integration files         | 100%                    | Preparing AI-related instructions, configuration files, skills, and supporting documentation.         |
-| Fixtures and API controllers | ~30%                    | Requesting implementation assistance when I could not fully implement my initial ideas independently. |
+| Fixtures and API controllers, tests | ~30%                    | Requesting implementation assistance when I could not fully implement my initial ideas independently. |
 
 All AI-generated code was reviewed, adapted, and tested by me.
 
