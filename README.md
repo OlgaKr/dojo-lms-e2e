@@ -96,12 +96,12 @@ I independently designed the test scenarios, defined the framework architecture,
 
 AI assistance was used in the following areas:
 
-| Area                         | Estimated AI Assistance | Description                                                                                           |
-| ---------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------- |
-| TypeScript typing            | ~80%                    | Exploring unfamiliar TypeScript constructs, defining complex types, and improving type safety.        |
-| Documentation                | 100%                    | Generating README files, technical documentation, and project descriptions.                           |
-| AI integration files         | 100%                    | Preparing AI-related instructions, configuration files, skills, and supporting documentation.         |
-| Fixtures and API controllers, tests | ~30%                    | Requesting implementation assistance when I could not fully implement my initial ideas independently. |
+| Area                             | Estimated AI Assistance | Description                                                                                           |
+| -------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------- |
+| TypeScript typing                | ~80%                    | Exploring unfamiliar TypeScript constructs, defining complex types, and improving type safety.        |
+| Documentation                    | 100%                    | Generating README files, technical documentation, and project descriptions.                           |
+| AI integration files             | 100%                    | Preparing AI-related instructions, configuration files, skills, and supporting documentation.         |
+| Fixtures, API controllers, tests | ~30%                    | Requesting implementation assistance when I could not fully implement my initial ideas independently. |
 
 All AI-generated code was reviewed, adapted, and tested by me.
 
